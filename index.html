@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akshith Konda — Infrastructure Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+:root{
+  --bg:#040405;
+  --bg2:#07080c;
+  --surface:#0c0d12;
+  --surface2:#10121a;
+  --border:#1a1c26;
+  --border2:#252838;
+  --text:#dde2ec;
+  --text2:#7a8299;
+  --text3:#3d4258;
+  --red:#c0001a;
+  --red-bright:#e8001f;
+  --red-dim:rgba(192,0,26,0.12);
+  --red-glow:rgba(232,0,31,0.2);
+  --blue:#1a56e8;
+  --blue-bright:#2d6fff;
+  --blue-dim:rgba(26,86,232,0.12);
+  --blue-glow:rgba(45,111,255,0.2);
+  --green:#00c96e;
+  --amber:#e8a000;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Syne',sans-serif;
+  --code:'Space Mono',monospace;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--mono);
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:crosshair;
+}
+
+/* SCANLINES */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(
+    0deg,transparent,transparent 2px,
+    rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px
+  );
+  pointer-events:none;z-index:100;
+}
+
+/* RED VIGNETTE glow top-left, BLUE bottom-right */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 600px 400px at -100px -100px, rgba(192,0,26,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at calc(100% + 100px) calc(100% + 100px), rgba(26,86,232,0.07) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* CORNER BRACKETS */
+.corner{position:fixed;width:22px;height:22px;z-index:99}
+.corner.tl{top:14px;left:14px;border-top:1px solid var(--red);border-left:1px solid var(--red)}
+.corner.tr{top:14px;right:14px;border-top:1px solid var(--blue);border-right:1px solid var(--blue)}
+.corner.bl{bottom:14px;left:14px;border-bottom:1px solid var(--red);border-left:1px solid var(--red)}
+.corner.br{bottom:14px;right:14px;border-bottom:1px solid var(--blue);border-right:1px solid var(--blue)}
+
+/* TOP BAR */
+.topbar{
+  position:fixed;top:0;left:0;right:0;
+  height:36px;
+  border-bottom:1px solid var(--border);
+  background:rgba(4,4,5,0.96);
+  backdrop-filter:blur(16px);
+  display:flex;align-items:center;
+  padding:0 24px;gap:20px;
+  z-index:90;font-size:10px;
+  letter-spacing:0.1em;color:var(--text3);
+}
+.topbar-id{color:var(--red);font-weight:700;font-family:var(--code)}
+.topbar-sep{color:var(--border2)}
+.topbar-live{display:flex;align-items:center;gap:6px;color:var(--green)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.15}}
+.topbar-right{margin-left:auto;display:flex;gap:24px}
+.topbar-right a{color:var(--text3);text-decoration:none;font-size:10px;letter-spacing:0.1em;transition:color 0.2s}
+.topbar-right a:hover{color:var(--red)}
+
+/* PAGE */
+.page{max-width:1100px;margin:0 auto;padding:72px 32px 80px;position:relative;z-index:1}
+
+/* ─── HERO ─── */
+.hero{
+  display:grid;
+  grid-template-columns:1fr 370px;
+  gap:56px;align-items:start;
+  padding:64px 0 80px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+/* Red left, blue right underline */
+.hero::after{
+  content:'';
+  position:absolute;bottom:-1px;left:0;
+  width:200px;height:1px;
+  background:linear-gradient(90deg,var(--red),var(--blue),transparent);
+}
+
+.hero-eyebrow{
+  font-size:10px;letter-spacing:0.2em;
+  color:var(--red);text-transform:uppercase;
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--code);
+}
+.hero-eyebrow::before{content:'//';color:var(--text3);margin-right:4px}
+
+.hero-name{
+  font-family:var(--display);
+  font-size:clamp(54px,6vw,82px);
+  font-weight:800;line-height:0.93;
+  letter-spacing:-0.03em;
+  margin-bottom:4px;
+}
+.hero-name .solid{color:var(--text)}
+.hero-name .outline{
+  color:transparent;
+  -webkit-text-stroke:1.5px var(--red);
+}
+
+.hero-role{
+  font-family:var(--display);
+  font-size:12px;font-weight:500;
+  color:var(--text2);
+  letter-spacing:0.1em;text-transform:uppercase;
+  margin:18px 0 28px;
+  display:flex;align-items:center;gap:12px;
+}
+.hero-role::before{content:'';width:32px;height:1px;background:var(--red)}
+.hero-role::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.hero-bio{
+  font-size:13px;line-height:1.85;
+  color:var(--text2);max-width:480px;
+  font-weight:300;margin-bottom:36px;
+}
+.hero-bio .r{color:var(--red);font-weight:500}
+.hero-bio .b{color:var(--blue-bright);font-weight:500}
+.hero-bio .w{color:var(--text);font-weight:500}
+
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+
+.btn{
+  font-family:var(--code);font-size:11px;
+  padding:10px 22px;text-decoration:none;
+  letter-spacing:0.06em;transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:8px;
+  border:none;cursor:pointer;
+}
+.btn-red{
+  background:var(--red);color:#fff;font-weight:700;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.btn-red:hover{background:var(--red-bright);transform:translateY(-2px)}
+.btn-blue{
+  background:transparent;color:var(--blue-bright);
+  border:1px solid var(--blue);
+}
+.btn-blue:hover{background:var(--blue-dim);border-color:var(--blue-bright)}
+.btn-ghost{
+  background:transparent;color:var(--text2);
+  border:1px solid var(--border2);
+}
+.btn-ghost:hover{border-color:var(--text2);color:var(--text)}
+
+/* TERMINAL */
+.hero-terminal{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  overflow:hidden;
+  position:sticky;top:52px;
+}
+.t-bar{
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  padding:10px 14px;
+  display:flex;align-items:center;gap:7px;
+}
+.td{width:10px;height:10px;border-radius:50%}
+.td.r{background:#c0392b}.td.y{background:#e67e22}.td.g{background:#27ae60}
+.t-bar-title{margin-left:auto;margin-right:auto;font-size:9px;color:var(--text3);letter-spacing:0.08em}
+.t-body{padding:18px 20px;line-height:2;min-height:280px;font-size:11px}
+.tp{color:var(--red);font-weight:700}
+.tc{color:var(--text)}
+.to{color:var(--text2)}
+.tk{color:var(--blue-bright)}
+.tv{color:var(--green)}
+.tg{color:var(--text3)}
+.tcursor{
+  display:inline-block;width:7px;height:13px;
+  background:var(--red);animation:cur 1s infinite;vertical-align:middle;margin-left:2px;
+}
+@keyframes cur{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ─── METRICS ─── */
+.metrics{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);
+  margin:40px 0;
+}
+.metric{
+  background:var(--bg);padding:24px 20px;
+  position:relative;overflow:hidden;
+}
+.metric::after{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:2px;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s;
+}
+.metric.r-accent::after{background:var(--red)}
+.metric.b-accent::after{background:var(--blue)}
+.metric:hover::after{transform:scaleX(1)}
+.metric-val{
+  font-family:var(--display);
+  font-size:38px;font-weight:800;
+  line-height:1;margin-bottom:6px;
+  letter-spacing:-0.02em;
+}
+.metric-val.r{color:var(--red)}
+.metric-val.b{color:var(--blue-bright)}
+.metric-label{font-size:9px;letter-spacing:0.15em;color:var(--text3);text-transform:uppercase}
+
+/* ─── SECTION HEADER ─── */
+.sec-header{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:32px;padding-top:64px;
+}
+.sec-num{font-size:10px;color:var(--red);letter-spacing:0.1em;font-family:var(--code)}
+.sec-title{font-family:var(--display);font-size:22px;font-weight:700;color:var(--text);letter-spacing:-0.01em}
+.sec-line{flex:1;height:1px;background:var(--border)}
+.sec-end{font-size:9px;color:var(--text3);letter-spacing:0.08em}
+
+/* ─── RYUZEN ─── */
+.ryuzen{
+  border:1px solid var(--border2);
+  background:var(--surface);
+  position:relative;overflow:hidden;
+  margin-bottom:16px;
+}
+/* left bar: red top → blue bottom */
+.ryuzen::before{
+  content:'';position:absolute;
+  top:0;left:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--red) 0%,var(--blue) 100%);
+}
+
+.ry-header{
+  padding:24px 28px 20px 36px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
+}
+.ry-title{
+  font-family:var(--display);
+  font-size:20px;font-weight:700;
+  color:var(--text);margin-bottom:4px;letter-spacing:-0.01em;
+}
+.ry-sub{font-size:11px;color:var(--text2);letter-spacing:0.04em}
+.ry-badge{
+  font-size:9px;letter-spacing:0.12em;text-transform:uppercase;
+  padding:4px 12px;border:1px solid var(--red);
+  color:var(--red);background:var(--red-dim);white-space:nowrap;flex-shrink:0;
+}
+
+.ry-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+
+.ry-desc{padding:24px 28px 24px 36px;border-right:1px solid var(--border)}
+.ry-desc p{font-size:12px;line-height:1.85;color:var(--text2);margin-bottom:18px}
+.ry-tags{display:flex;flex-wrap:wrap;gap:6px}
+.rtag{
+  font-size:9px;letter-spacing:0.06em;
+  padding:3px 9px;border:1px solid var(--border2);
+  color:var(--text3);text-transform:uppercase;
+  transition:all 0.15s;
+}
+.rtag:hover{border-color:var(--red);color:var(--red);background:var(--red-dim);cursor:default}
+
+.ry-stats{
+  padding:24px 28px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:18px;align-content:start;
+}
+.r-stat-val{
+  font-family:var(--display);font-size:26px;font-weight:800;
+  letter-spacing:-0.02em;line-height:1;margin-bottom:4px;
+}
+.r-stat-val.r{color:var(--red)}
+.r-stat-val.b{color:var(--blue-bright)}
+.r-stat-val.g{color:var(--green)}
+.r-stat-val.a{color:var(--amber)}
+.r-stat-label{font-size:9px;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase}
+
+/* ARCH DIAGRAM */
+.arch{
+  padding:22px 28px 22px 36px;
+  border-top:1px solid var(--border);
+  background:var(--bg2);
+}
+.arch-label{font-size:9px;letter-spacing:0.15em;color:var(--text3);text-transform:uppercase;margin-bottom:18px}
+.arch-flow{display:flex;align-items:center;gap:0;overflow-x:auto;padding-bottom:4px}
+.arch-col{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.arch-arrow{flex-shrink:0;padding:0 10px;color:var(--text3);font-size:13px;align-self:center}
+
+.anode{
+  padding:7px 13px;border:1px solid var(--border2);
+  font-size:9px;letter-spacing:0.06em;color:var(--text2);
+  background:var(--surface);white-space:nowrap;
+  text-transform:uppercase;transition:all 0.15s;cursor:default;
+}
+.anode:hover{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+.anode.r{border-color:rgba(192,0,26,0.35);color:var(--red);background:var(--red-dim)}
+.anode.b{border-color:rgba(26,86,232,0.35);color:var(--blue-bright);background:var(--blue-dim)}
+.anode.g{border-color:rgba(0,201,110,0.3);color:var(--green);background:rgba(0,201,110,0.07)}
+.anode.a{border-color:rgba(232,160,0,0.3);color:var(--amber);background:rgba(232,160,0,0.07)}
+
+/* ─── FORGE ─── */
+.project-sm{
+  border:1px solid var(--border);background:var(--surface);
+  padding:24px 28px;
+  display:grid;grid-template-columns:1fr auto;
+  gap:24px;align-items:start;
+  transition:border-color 0.2s;margin-bottom:12px;
+  position:relative;overflow:hidden;
+}
+.project-sm::before{
+  content:'';position:absolute;
+  top:0;left:0;bottom:0;width:2px;
+  background:var(--blue);
+}
+.project-sm:hover{border-color:var(--border2)}
+.project-sm-name{
+  font-family:var(--display);font-size:16px;font-weight:700;
+  color:var(--text);margin-bottom:6px;padding-left:10px;
+}
+.project-sm-desc{font-size:12px;color:var(--text2);line-height:1.75;margin-bottom:14px;padding-left:10px}
+.project-sm-tags{display:flex;flex-wrap:wrap;gap:6px;padding-left:10px}
+.sm-val{font-family:var(--display);font-size:18px;font-weight:700;color:var(--blue-bright);text-align:right}
+.sm-lbl{font-size:9px;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase;text-align:right}
+.sm-stats{display:flex;flex-direction:column;gap:10px}
+
+/* ─── EXPERIENCE ─── */
+.exp-wrap{border:1px solid var(--border);display:flex;flex-direction:column;gap:0}
+.exp-item{display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid var(--border)}
+.exp-item:last-child{border-bottom:none}
+.exp-left{padding:24px 20px;border-right:1px solid var(--border);background:var(--surface)}
+.exp-co{font-family:var(--display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.exp-dates{font-size:10px;color:var(--text3);letter-spacing:0.06em;margin-bottom:10px}
+.badge{display:inline-block;font-size:8px;letter-spacing:0.1em;padding:3px 8px;text-transform:uppercase;margin-bottom:6px}
+.badge.promo{border:1px solid rgba(0,201,110,0.3);color:var(--green);background:rgba(0,201,110,0.07)}
+.badge.clear{border:1px solid rgba(232,160,0,0.3);color:var(--amber);background:rgba(232,160,0,0.07)}
+.badge.red{border:1px solid rgba(192,0,26,0.35);color:var(--red);background:var(--red-dim)}
+
+.exp-right{padding:24px 28px}
+.exp-role{font-family:var(--display);font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px}
+.exp-client{font-size:10px;color:var(--red);letter-spacing:0.08em;margin-bottom:16px}
+.exp-ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.exp-ul li{font-size:11px;line-height:1.75;color:var(--text2);padding-left:18px;position:relative}
+.exp-ul li::before{content:'▸';position:absolute;left:0;color:var(--red);font-size:10px}
+.exp-ul li .w{color:var(--text);font-weight:500}
+.exp-ul li .b{color:var(--blue-bright);font-weight:500}
+
+/* ─── STACK ─── */
+.stack-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);
+}
+.stack-cell{background:var(--bg);padding:20px}
+.stack-cat{
+  font-size:9px;letter-spacing:0.15em;
+  text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.stack-cat.r{color:var(--red)}
+.stack-cat.b{color:var(--blue-bright)}
+.stack-cat.r::after,.stack-cat.b::after{content:'';flex:1;height:1px;background:var(--border)}
+.stack-items{display:flex;flex-wrap:wrap;gap:6px}
+.si{
+  font-size:10px;padding:3px 10px;
+  border:1px solid var(--border);color:var(--text2);
+  letter-spacing:0.04em;transition:all 0.15s;cursor:default;
+}
+.si:hover{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+.si.s{border-color:var(--border2);color:var(--text)}
+.si.l{border-style:dashed;color:var(--text3);font-style:italic}
+.si.b:hover{border-color:var(--blue-bright);color:var(--blue-bright);background:var(--blue-dim)}
+
+/* ─── CERTS ─── */
+.cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.cert{
+  padding:16px;border:1px solid var(--border);
+  background:var(--surface);transition:border-color 0.2s;
+}
+.cert:hover{border-color:var(--border2)}
+.cert.feat-r{border-color:rgba(192,0,26,0.4);background:var(--red-dim)}
+.cert.feat-b{border-color:rgba(26,86,232,0.4);background:var(--blue-dim)}
+.cert-name{font-size:11px;color:var(--text);font-weight:500;margin-bottom:4px;line-height:1.4}
+.cert-issuer{font-size:9px;color:var(--text3);letter-spacing:0.06em}
+.cert-date{font-size:9px;margin-top:8px;letter-spacing:0.06em}
+.cert-date.r{color:var(--red)}
+.cert-date.b{color:var(--blue-bright)}
+
+/* ─── CONTACT ─── */
+.contact-block{
+  border:1px solid var(--border2);
+  padding:48px 40px;background:var(--surface);
+  display:grid;grid-template-columns:1fr auto;
+  gap:48px;align-items:center;
+  margin-top:64px;position:relative;overflow:hidden;
+}
+.contact-block::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--red),var(--blue),transparent);
+}
+/* decorative diagonal slash */
+.contact-block::after{
+  content:'//';
+  position:absolute;right:40px;bottom:20px;
+  font-family:var(--code);font-size:80px;font-weight:700;
+  color:rgba(192,0,26,0.04);letter-spacing:-10px;
+  pointer-events:none;
+}
+.contact-title{
+  font-family:var(--display);font-size:30px;font-weight:800;
+  color:var(--text);margin-bottom:10px;letter-spacing:-0.02em;
+}
+.contact-title span{color:var(--red)}
+.contact-sub{font-size:12px;color:var(--text2);line-height:1.8;max-width:420px}
+.contact-links{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.clink{
+  font-size:11px;color:var(--text2);text-decoration:none;
+  letter-spacing:0.04em;display:flex;align-items:center;gap:8px;
+  transition:all 0.2s;
+}
+.clink:hover{color:var(--red);gap:14px}
+.clink::after{content:'→';color:var(--red)}
+.clink.b:hover{color:var(--blue-bright)}
+.clink.b::after{color:var(--blue-bright)}
+
+/* ─── FOOTER ─── */
+.footer{
+  padding:32px 0 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--border);margin-top:16px;
+}
+.foot-l{font-size:10px;color:var(--text3);letter-spacing:0.08em}
+.foot-l .r{color:var(--red)}
+.foot-l .b{color:var(--blue-bright)}
+
+/* ANIMATIONS */
+.fu{opacity:0;transform:translateY(18px)}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;gap:40px}
+  .hero-terminal{position:static}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .ry-body{grid-template-columns:1fr}
+  .ry-desc{border-right:none;border-bottom:1px solid var(--border)}
+  .stack-grid{grid-template-columns:repeat(2,1fr)}
+  .cert-grid{grid-template-columns:repeat(2,1fr)}
+  .contact-block{grid-template-columns:1fr}
+  .exp-item{grid-template-columns:1fr}
+  .exp-left{border-right:none;border-bottom:1px solid var(--border)}
+}
+@media(max-width:520px){
+  .page{padding:72px 16px 60px}
+  .stack-grid,.cert-grid{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .project-sm{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<div class="topbar">
+  <span class="topbar-id">AK-SRE-001</span>
+  <span style="color:var(--border2)">/</span>
+  <span class="topbar-live"><span class="live-dot"></span>SYSTEM ONLINE</span>
+  <span style="color:var(--border2)">/</span>
+  <span>CLEARANCE: PUBLIC_TRUST</span>
+  <span style="color:var(--border2)">/</span>
+  <span>SAN_ANTONIO_TX → OPEN_ANYWHERE</span>
+  <div class="topbar-right">
+    <a href="#work">WORK</a>
+    <a href="#experience">EXP</a>
+    <a href="#stack">STACK</a>
+    <a href="#contact">CONTACT</a>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow fu">Infrastructure Engineer · AI Platform</div>
+      <h1 class="hero-name fu">
+        <span class="solid">Akshith</span><br>
+        <span class="outline">Konda</span>
+      </h1>
+      <div class="hero-role fu">SRE · AI Infrastructure · Platform Engineering</div>
+      <p class="hero-bio fu">
+        I've kept <span class="r">Healthcare.gov alive for 50M+ users</span> at 99.5%+ SLA under FISMA and HIPAA.
+        I built a <span class="b">production multi-cloud LLM gateway</span> from scratch —
+        12 models, 3 clouds, 13 Terraform modules, zero help.
+        I know what <span class="w">breaks at scale</span> and exactly how to stop it.
+      </p>
+      <div class="hero-actions fu">
+        <a href="mailto:akkikonda2000@gmail.com" class="btn btn-red">↗ GET IN TOUCH</a>
+        <a href="https://linkedin.com/in/akshith-konda" target="_blank" class="btn btn-blue">LINKEDIN</a>
+        <a href="https://github.com/akshithkonda" target="_blank" class="btn btn-ghost">GITHUB</a>
+      </div>
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="hero-terminal fu">
+      <div class="t-bar">
+        <span class="td r"></span><span class="td y"></span><span class="td g"></span>
+        <span class="t-bar-title">akshith@prod-001 ~ $</span>
+      </div>
+      <div class="t-body" id="tBody">
+        <div><span class="tp">❯</span> <span class="tc">cat engineer.json</span></div>
+        <div class="to">{</div>
+        <div class="to">&nbsp;&nbsp;<span class="tk">"name"</span>: <span class="tv">"Akshith Konda"</span>,</div>
+        <div class="to">&nbsp;&nbsp;<span class="tk">"clearance"</span>: <span class="tv">"Public Trust ✓"</span>,</div>
+        <div class="to">&nbsp;&nbsp;<span class="tk">"sla"</span>: <span class="tv">"99.5%+"</span>,</div>
+        <div class="to">&nbsp;&nbsp;<span class="tk">"users_served"</span>: <span class="tv">"50_000_000+"</span>,</div>
+        <div class="to">&nbsp;&nbsp;<span class="tk">"clouds"</span>: <span class="tv">["AWS","GCP","Azure"]</span>,</div>
+        <div class="to">&nbsp;&nbsp;<span class="tk">"llm_models"</span>: <span class="tv">12</span>,</div>
+        <div class="to">&nbsp;&nbsp;<span class="tk">"tf_modules"</span>: <span class="tv">13</span>,</div>
+        <div class="to">&nbsp;&nbsp;<span class="tk">"open_to_work"</span>: <span class="tv" style="color:var(--green)">true</span></div>
+        <div class="to">}</div>
+        <br>
+        <div><span class="tp">❯</span> <span class="tc">kubectl get nodes</span></div>
+        <div class="to" style="color:var(--green)">NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;STATUS&nbsp;&nbsp;ROLES</div>
+        <div class="to">eks-prod-1&nbsp;&nbsp;&nbsp;<span style="color:var(--green)">Ready</span>&nbsp;&nbsp;&nbsp;control-plane</div>
+        <div class="to">aks-prod-1&nbsp;&nbsp;&nbsp;<span style="color:var(--green)">Ready</span>&nbsp;&nbsp;&nbsp;worker</div>
+        <div class="to">gke-prod-1&nbsp;&nbsp;&nbsp;<span style="color:var(--green)">Ready</span>&nbsp;&nbsp;&nbsp;worker</div>
+        <br>
+        <div><span class="tp">❯</span> <span class="tcursor"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics fu">
+    <div class="metric r-accent">
+      <div class="metric-val r"><span class="cu" data-target="50">0</span>M+</div>
+      <div class="metric-label">Users Served</div>
+    </div>
+    <div class="metric r-accent">
+      <div class="metric-val r">99.5%</div>
+      <div class="metric-label">SLA Maintained</div>
+    </div>
+    <div class="metric b-accent">
+      <div class="metric-val b"><span class="cu" data-target="100">0</span>+</div>
+      <div class="metric-label">AWS Deployments</div>
+    </div>
+    <div class="metric b-accent">
+      <div class="metric-val b"><span class="cu" data-target="350">0</span>+</div>
+      <div class="metric-label">ETL Jobs Executed</div>
+    </div>
+  </div>
+
+  <!-- WORK -->
+  <div id="work">
+    <div class="sec-header">
+      <span class="sec-num">01</span>
+      <span class="sec-title">Selected Work</span>
+      <span class="sec-line"></span>
+      <span class="sec-end">2024 – PRESENT</span>
+    </div>
+
+    <div class="ryuzen fu">
+      <div class="ry-header">
+        <div>
+          <div class="ry-title">Ryuzen / TORON — Production LLM Gateway</div>
+          <div class="ry-sub">Founder · Architect · Solo Engineer &nbsp;·&nbsp; Jun 2024 – Dec 2024</div>
+        </div>
+        <div class="ry-badge">PRODUCTION · MULTI-CLOUD</div>
+      </div>
+
+      <div class="ry-body">
+        <div class="ry-desc">
+          <p>Designed, built, and shipped a production LLM orchestration engine entirely solo — spanning AWS EKS, Azure AKS, and GCP GKE. TORON routes across 12 models (Claude, Llama 4, Mistral, DeepSeek R1, GPT-4o, Gemini, Grok, Cohere, Qwen 3) with an 8-tier epistemic routing pipeline, sub-4s end-to-end response, and 40–70% DynamoDB cache hit rate.</p>
+          <p>Triple-layer PII scrubbing (regex + Claude Sonnet via Bedrock + field filtering), 8-widget CloudWatch dashboard, 4 SNS alarms, S3 lifecycle policies cutting storage 40–60%, 34 OAuth integrations, 13 Terraform modules authored from scratch. Deliberately sunset after launch — operator-level cost/risk judgment.</p>
+          <div class="ry-tags">
+            <span class="rtag">AWS Bedrock</span><span class="rtag">Terraform</span>
+            <span class="rtag">EKS/AKS/GKE</span><span class="rtag">GitHub Actions</span>
+            <span class="rtag">DynamoDB</span><span class="rtag">CloudWatch</span>
+            <span class="rtag">Python</span><span class="rtag">React/TS</span>
+            <span class="rtag">Prometheus</span><span class="rtag">Grafana</span>
+          </div>
+        </div>
+        <div class="ry-stats">
+          <div><div class="r-stat-val r">12</div><div class="r-stat-label">LLM Models</div></div>
+          <div><div class="r-stat-val g">&lt;4s</div><div class="r-stat-label">Response Time</div></div>
+          <div><div class="r-stat-val b">70%</div><div class="r-stat-label">Cache Hit Rate</div></div>
+          <div><div class="r-stat-val a">34</div><div class="r-stat-label">OAuth Integrations</div></div>
+          <div><div class="r-stat-val r">13</div><div class="r-stat-label">Terraform Modules</div></div>
+          <div><div class="r-stat-val b">3</div><div class="r-stat-label">Cloud Providers</div></div>
+        </div>
+      </div>
+
+      <div class="arch">
+        <div class="arch-label">Architecture — Data Flow</div>
+        <div class="arch-flow">
+          <div class="arch-col">
+            <div class="anode r">React / TS</div>
+            <div class="anode r">OAuth ×34</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-col">
+            <div class="anode b">API Gateway</div>
+            <div class="anode b">PII Scrubber</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-col">
+            <div class="anode">8-Tier Router</div>
+            <div class="anode g">DynamoDB Cache</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-col">
+            <div class="anode a">Bedrock ×8</div>
+            <div class="anode a">APIs ×4</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-col">
+            <div class="anode b">CloudWatch</div>
+            <div class="anode r">SNS Alarms</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORGE -->
+    <div class="project-sm fu">
+      <div>
+        <div class="project-sm-name">Forge — AI Fitness Platform</div>
+        <div class="project-sm-desc">Full-stack AI fitness application and active MLOps testbed. React/TypeScript frontend, Python backend, Docker, Kubernetes, AWS. Where I validate infrastructure patterns and AI integrations before production. Includes a Go Security CLI (Cobra, jwt-go, crypto). Public on GitHub.</div>
+        <div class="project-sm-tags">
+          <span class="rtag">React/TS</span><span class="rtag">Python</span>
+          <span class="rtag">Docker</span><span class="rtag">Kubernetes</span>
+          <span class="rtag">AWS</span><span class="rtag">Go CLI</span>
+        </div>
+      </div>
+      <div class="sm-stats">
+        <div><div class="sm-val">PUBLIC</div><div class="sm-lbl">GitHub</div></div>
+        <div><div class="sm-val">ACTIVE</div><div class="sm-lbl">Status</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <div id="experience">
+    <div class="sec-header">
+      <span class="sec-num">02</span>
+      <span class="sec-title">Experience</span>
+      <span class="sec-line"></span>
+      <span class="sec-end">1.5 YRS PRODUCTION SRE</span>
+    </div>
+
+    <div class="exp-wrap fu">
+      <div class="exp-item">
+        <div class="exp-left">
+          <div class="exp-co">Accenture Federal Services</div>
+          <div class="exp-dates">FEB 2024 – AUG 2025</div>
+          <div class="badge promo">↑ PROMOTED 12MO</div><br>
+          <div class="badge clear">CLEARANCE HELD</div><br>
+          <div class="badge red">GENAI AMBASSADOR</div>
+        </div>
+        <div class="exp-right">
+          <div class="exp-role">Site Reliability Engineer</div>
+          <div class="exp-client">Healthcare.gov / Center for Medicare & Medicaid Services</div>
+          <ul class="exp-ul">
+            <li>Managed <span class="w">100+ AWS RDS, Aurora, and DynamoDB deployments</span> serving <span class="w">50M+ users</span> at 99.5%+ SLA through proactive monitoring, performance tuning, and rapid incident resolution.</li>
+            <li>Led <span class="w">24/7 on-call SWAT response</span> — root-cause analysis, MTTR reduction, stakeholder communication across high-severity production incidents for federal internet infrastructure.</li>
+            <li>Applied <span class="w">Terraform IaC with lifecycle protections</span> to automate provisioning and eliminate manual errors across production environments.</li>
+            <li>Executed <span class="w">350+ CORB ETL workflow jobs</span> for large-scale data processing under <span class="b">FISMA/HIPAA</span> compliance.</li>
+            <li>Authored SOPs reducing new-hire ramp-up <span class="w">from 6 weeks → 2 weeks</span> (66% reduction); streamlined access provisioning errors by 45%.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-item">
+        <div class="exp-left">
+          <div class="exp-co">Ekasila Foundation</div>
+          <div class="exp-dates">JAN 2023 – FEB 2024</div>
+        </div>
+        <div class="exp-right">
+          <div class="exp-role">Website Developer</div>
+          <div class="exp-client">San Antonio, TX — Nonprofit</div>
+          <ul class="exp-ul">
+            <li>Developed <span class="w">10+ Python automation scripts</span> for data visualization and reporting, reducing manual effort.</li>
+            <li>Managed and optimized SQL databases across multiple web applications.</li>
+            <li>Collaborated via Git — version control, code reviews, branching workflows.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STACK -->
+  <div id="stack">
+    <div class="sec-header">
+      <span class="sec-num">03</span>
+      <span class="sec-title">Technical Stack</span>
+      <span class="sec-line"></span>
+      <span class="sec-end">HONEST DEPTH</span>
+    </div>
+
+    <div class="stack-grid fu">
+      <div class="stack-cell">
+        <div class="stack-cat r">Cloud · Production</div>
+        <div class="stack-items">
+          <span class="si s">AWS EC2</span><span class="si s">RDS/Aurora</span>
+          <span class="si s">DynamoDB</span><span class="si s">S3</span>
+          <span class="si s">IAM</span><span class="si s">Lambda</span>
+          <span class="si s">Bedrock</span><span class="si s">EKS</span>
+          <span class="si s">CloudWatch</span>
+          <span class="si">GCP</span><span class="si">Azure</span>
+        </div>
+      </div>
+      <div class="stack-cell">
+        <div class="stack-cat r">Infra & CI/CD</div>
+        <div class="stack-items">
+          <span class="si s">Terraform</span><span class="si s">GitHub Actions</span>
+          <span class="si s">Docker</span><span class="si">Kubernetes</span>
+          <span class="si">Helm</span>
+          <span class="si l">ArgoCD ↗</span><span class="si l">Ansible ↗</span>
+        </div>
+      </div>
+      <div class="stack-cell">
+        <div class="stack-cat b">Observability</div>
+        <div class="stack-items">
+          <span class="si s b">Splunk</span><span class="si s b">New Relic</span>
+          <span class="si s b">CloudWatch</span><span class="si s b">Prometheus</span>
+          <span class="si s b">Grafana</span><span class="si s b">SNS</span>
+          <span class="si l b">OpenTelemetry ↗</span>
+        </div>
+      </div>
+      <div class="stack-cell">
+        <div class="stack-cat r">Languages</div>
+        <div class="stack-items">
+          <span class="si s">Python</span><span class="si s">Bash</span>
+          <span class="si s">SQL</span><span class="si s">HCL</span>
+          <span class="si s">TypeScript</span>
+          <span class="si">Go (CLI)</span><span class="si">YAML</span>
+        </div>
+      </div>
+      <div class="stack-cell">
+        <div class="stack-cat b">AI / LLM</div>
+        <div class="stack-items">
+          <span class="si s b">AWS Bedrock</span><span class="si s b">MCP</span>
+          <span class="si s b">Claude</span><span class="si s b">Llama 4</span>
+          <span class="si s b">LLM Gateway</span>
+          <span class="si b">RAG Pipelines</span>
+          <span class="si l b">vLLM ↗</span>
+        </div>
+      </div>
+      <div class="stack-cell">
+        <div class="stack-cat r">Compliance</div>
+        <div class="stack-items">
+          <span class="si s">FISMA</span><span class="si s">HIPAA</span>
+          <span class="si s">FedRAMP-adj</span><span class="si s">Security+</span>
+          <span class="si s">DoD 8570</span><span class="si s">Public Trust</span>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:9px;color:var(--text3);letter-spacing:0.08em;margin-top:10px;padding:0 2px">
+      BOLD BORDER = production depth &nbsp;·&nbsp; REGULAR = hands-on &nbsp;·&nbsp; <em>ITALIC ↗</em> = actively learning
+    </div>
+  </div>
+
+  <!-- CERTS -->
+  <div>
+    <div class="sec-header">
+      <span class="sec-num">04</span>
+      <span class="sec-title">Certifications & Education</span>
+      <span class="sec-line"></span>
+    </div>
+    <div class="cert-grid fu">
+      <div class="cert feat-r">
+        <div class="cert-name">Introduction to Model Context Protocol</div>
+        <div class="cert-issuer">ANTHROPIC</div>
+        <div class="cert-date r">April 2026</div>
+      </div>
+      <div class="cert feat-b">
+        <div class="cert-name">Claude Code in Action</div>
+        <div class="cert-issuer">ANTHROPIC</div>
+        <div class="cert-date b">March 2026</div>
+      </div>
+      <div class="cert">
+        <div class="cert-name">AWS Solutions Architect – Associate</div>
+        <div class="cert-issuer">AMAZON WEB SERVICES</div>
+        <div class="cert-date r">June 2022</div>
+      </div>
+    </div>
+    <div class="cert-grid fu">
+      <div class="cert">
+        <div class="cert-name">CompTIA Security+ (DoD 8570 IAT Level II)</div>
+        <div class="cert-issuer">COMPTIA</div>
+        <div class="cert-date r">November 2021</div>
+      </div>
+      <div class="cert">
+        <div class="cert-name">Federal Public Trust Clearance</div>
+        <div class="cert-issuer">U.S. GOVERNMENT</div>
+        <div class="cert-date b">August 2025</div>
+      </div>
+      <div class="cert">
+        <div class="cert-name">BBA Cybersecurity — Dean's List · Eagle Scout</div>
+        <div class="cert-issuer">UTSA</div>
+        <div class="cert-date r">December 2023</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div id="contact">
+    <div class="contact-block fu">
+      <div>
+        <div class="contact-title">Let's build something<br><span>that doesn't break.</span></div>
+        <div class="contact-sub">Open to SRE, Platform Engineering, DevOps, and AI Infrastructure roles — anywhere in the U.S. Urgently available. Federal clearance held. Will relocate.</div>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:akkikonda2000@gmail.com" class="clink r">akkikonda2000@gmail.com</a>
+        <a href="https://linkedin.com/in/akshith-konda" target="_blank" class="clink b">linkedin/akshith-konda</a>
+        <a href="https://github.com/akshithkonda" target="_blank" class="clink b">github/akshithkonda</a>
+        <a href="tel:2105605884" class="clink r">210-560-5884</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="foot-l">AKSHITH KONDA · <span class="r">AK-SRE-001</span> · SAN ANTONIO TX · 2026</div>
+    <div class="foot-l">BUILD <span class="r">v3.0</span> · STATUS <span class="b">OPEN_TO_WORK</span></div>
+  </div>
+
+</div>
+
+<script>
+// COUNT-UP
+function countUp(el){
+  const target=parseInt(el.dataset.target);
+  const dur=1400,start=performance.now();
+  const tick=now=>{
+    const p=Math.min((now-start)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    el.textContent=Math.floor(e*target);
+    if(p<1)requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const cuEls=document.querySelectorAll('.cu');
+const cuObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){countUp(e.target);cuObs.unobserve(e.target)}});
+},{threshold:0.5});
+cuEls.forEach(e=>cuObs.observe(e));
+
+// TERMINAL REVEAL
+document.querySelectorAll('#tBody > *').forEach((el,i)=>{
+  el.style.opacity='0';
+  setTimeout(()=>{el.style.opacity='1';el.style.transition='opacity 0.15s'},500+i*70);
+});
+
+// FADE-UP on scroll
+const fuEls=document.querySelectorAll('.fu');
+const fuObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.animation='fadeUp 0.65s ease forwards';
+      fuObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.08});
+fuEls.forEach(el=>{
+  el.style.opacity='0';
+  el.style.transform='translateY(18px)';
+  el.style.transition='none';
+  fuObs.observe(el);
+});
+</script>
+</body>
+</html>
